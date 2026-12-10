@@ -113,3 +113,20 @@ main {
   grid-template-columns: 1fr 1fr;   /* две равные части */
   gap: 24px;                        /* расстояние между кнопками */
 }
+
+.Add-book-form{
+  grid-column: 1 / -1;
+  border: 2px solid var(--primary-color);
+  border-radius: 25px;
+  padding: 24px;
+  justify-content: center;
+}
+.Add-book-form h2{
+  font-size: 36px;
+  font-weight: var(--medium);
+  text-align: center;
+}
+.Add-book-form label{
+  font-size: 18px;
+  font-weight: var(--regular);
+}
