@@ -27,7 +27,7 @@ header {
 }
 
 .navbar {
-  grid-column: 1 / 12;
+  grid-column: 1 / -1;
   background: var(--primary-color);
   border-radius: 0 0 25px 25px;
   padding: 12px 24px;
@@ -51,10 +51,6 @@ header {
   font-size: 28px;
   padding: 0;
 }
-main {
-  grid-column: 1 / -1;
-}
-
 footer {
   grid-column: 1 / -1;                          
   margin-inline: calc(var(--gutter) * -1);
@@ -78,6 +74,11 @@ main {
 }
 .hero-content {
   grid-column: 1 / 6;
+  color: black;
+  grid-row: 1;
+  align-self: start;
+  padding-top: 15vh;
+  z-index: 1;
 }
 
 .hero-content h1{
@@ -110,8 +111,8 @@ main {
 }
 .hero-btn {
   display: grid;
-  grid-template-columns: 1fr 1fr;   /* две равные части */
-  gap: 24px;                        /* расстояние между кнопками */
+  grid-template-columns: 1fr 1fr;   
+  gap: 24px;                      
 }
 
 .Add-book-form{
@@ -132,15 +133,53 @@ main {
 }
 
 .new-books {
+  margin-top: -550px;
+  
   grid-column: 1  / -1;                          
   margin-inline: calc(var(--gutter) * -1);
   padding: 24px var(--gutter);
   background: var(--primary-color);
   color: white;
+  border-top: 2px solid white; 
+  position: relative;
+  z-index: 2;
 }
 .new-books .container {
   max-width: none;
   padding: 0;
   display: flex;
-  justify-content: space-between;               
+  justify-content: space-between;              
 }
+
+.hero-img {
+  
+  grid-column: 5 / 13;  
+  grid-row: 1;
+  display: grid;  
+  grid-template-columns: subgrid;
+  margin-right: calc(var(--gutter) * -1);   
+  align-self: end;     
+  z-index: 1; 
+}
+.hero-img img {
+
+  grid-row: 1;       
+  display: block;
+}
+.img-bg {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: right bottom;
+}
+.img-img {
+  grid-column: 3 / -1;
+  width: 95%;
+  margin-bottom: 380px;
+  height: auto;
+  justify-self: center;          
+  align-self: end;
+}
+.img-bg  { z-index: -1; }  
+.img-img { z-index: 0; }   
