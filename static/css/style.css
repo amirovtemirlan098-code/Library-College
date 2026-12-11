@@ -130,3 +130,17 @@ main {
   font-size: 18px;
   font-weight: var(--regular);
 }
+
+.new-books {
+  grid-column: 1  / -1;                          
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 24px var(--gutter);
+  background: var(--primary-color);
+  color: white;
+}
+.new-books .container {
+  max-width: none;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;               
+}

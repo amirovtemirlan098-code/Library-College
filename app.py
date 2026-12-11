@@ -41,8 +41,14 @@ def init_db():
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    new_books = conn.execute(
+        "SELECT id, title, cover_url, year FROM books ORDER BY id DESC LIMIT 4"
+    ).fetchall()
+    conn.close()
 
+    return render_template("index.html", new_books=new_books)
 
 @app.route("/admin", methods=["GET", "POST"])
 def admin():

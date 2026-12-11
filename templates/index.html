@@ -11,4 +11,27 @@
       <a href="#" class="btn btn-secondary">Посмотреть каталог</a>
     </div>
   </div>
+  <section class="new-books my-5">
+    <div class="container">
+    <h2 class="mb-4">Новинки</h2>
+
+    {% if new_books %}
+      <div class="row">
+        {% for book in new_books %}
+          <div class="col-6 col-md-3 mb-4">
+            <div class="card h-100">
+              <img src="{{ book['cover_url'] }}" class="card-img-top" alt="{{ book['title'] }}">
+              <div class="card-body">
+                <h5 class="card-title">{{ book['title'] }}</h5>
+                <p class="card-text">{{ book['year'] }}</p>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>Пока новинок нет.</p>
+    {% endif %}
+    </div>
+  </section>
 {% endblock %}
