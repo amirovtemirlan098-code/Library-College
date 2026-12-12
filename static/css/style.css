@@ -1,6 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Iosevka+Charon:wght@400;500;700&display=swap');
 
-
 :root {
   --primary-color: #2C34CA;
   --gutter: 8vw;
@@ -13,9 +12,10 @@ body {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   column-gap: 20px;
-  padding: 0 var(--gutter);;
+  padding: 0 var(--gutter);
   align-items: center;
   margin: 0;
+  overflow-x: clip;                 
   font-family: 'Iosevka Charon', monospace;
 }
 
@@ -39,7 +39,6 @@ header {
   justify-content: space-between;
 }
 
-
 .navbar-nav {
   display: contents;
 }
@@ -51,8 +50,10 @@ header {
   font-size: 28px;
   padding: 0;
 }
+
+
 footer {
-  grid-column: 1 / -1;                          
+  grid-column: 1 / -1;
   margin-inline: calc(var(--gutter) * -1);
   padding: 24px var(--gutter);
   background: #252525;
@@ -63,34 +64,40 @@ footer .container {
   max-width: none;
   padding: 0;
   display: flex;
-  justify-content: space-between;               
+  justify-content: space-between;
 }
+
+
 main {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: subgrid;   
+  grid-template-columns: subgrid;
   align-items: center;
-  padding: 24px 0;
+  padding: 54px 0 0 0;
 }
+
+
 .hero-content {
   grid-column: 1 / 6;
-  color: black;
   grid-row: 1;
   align-self: start;
   padding-top: 15vh;
+  color: black;
   z-index: 1;
 }
 
-.hero-content h1{
-  font-size:96px;
+.hero-content h1 {
+  font-size: 96px;
   font-weight: var(--medium);
   line-height: 1;
 }
-.hero-content h4{
-  font-size:25px;
+
+.hero-content h4 {
+  font-size: 25px;
   font-weight: var(--regular);
 }
-.hero-content a{
+
+.hero-content a {
   display: inline-block;
   margin-top: 24px;
   padding: 9px 9px;
@@ -99,87 +106,263 @@ main {
   text-decoration: none;
   border-radius: 25px;
 }
+
 .btn-secondary {
   border: 2px solid var(--primary-color);
   background: white;
   color: black;
 }
+
 .btn-primary {
   border: 2px solid var(--primary-color);
   background: var(--primary-color);
   color: white;
 }
+
 .hero-btn {
   display: grid;
-  grid-template-columns: 1fr 1fr;   
-  gap: 24px;                      
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
 }
 
-.Add-book-form{
+
+.hero-img {
+  grid-column: 5 / 13;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: subgrid;
+  margin-right: calc(var(--gutter) * -1);   
+  align-self: end;
+  z-index: 1;                              
+}
+
+.hero-img img {
+  grid-row: 1;                              
+  display: block;
+}
+
+.img-bg {
+  grid-column: 1 / -1;                      
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: right bottom;
+  z-index: -1;
+}
+
+.img-img {
+  grid-column: 3 / -1;                     
+  width: 95%;
+  height: auto;
+  margin-bottom: 20vw;                      
+  justify-self: center;
+  align-self: end;
+  z-index: 0;
+}
+
+.Add-book-form {
   grid-column: 1 / -1;
   border: 2px solid var(--primary-color);
   border-radius: 25px;
   padding: 24px;
   justify-content: center;
 }
-.Add-book-form h2{
+
+.Add-book-form h2 {
   font-size: 36px;
   font-weight: var(--medium);
   text-align: center;
 }
-.Add-book-form label{
+
+.Add-book-form label {
   font-size: 18px;
   font-weight: var(--regular);
 }
 
 .new-books {
-  margin-top: -550px;
-  
-  grid-column: 1  / -1;                          
+  grid-column: 1 / -1;
+  margin-top: -29vw;                        
   margin-inline: calc(var(--gutter) * -1);
   padding: 24px var(--gutter);
   background: var(--primary-color);
   color: white;
-  border-top: 2px solid white; 
+  border-top: 2px solid white;
   position: relative;
   z-index: 2;
 }
+
 .new-books .container {
   max-width: none;
   padding: 0;
-  display: flex;
-  justify-content: space-between;              
 }
 
-.hero-img {
-  
-  grid-column: 5 / 13;  
-  grid-row: 1;
-  display: grid;  
-  grid-template-columns: subgrid;
-  margin-right: calc(var(--gutter) * -1);   
-  align-self: end;     
-  z-index: 1; 
+.new-title {
+  text-align: center;
+  font-size: 48px;
+  font-weight: var(--medium);
+  margin-bottom: 24px;
 }
-.hero-img img {
 
-  grid-row: 1;       
+.carousel {
+  position: relative;
+  width: 100%;
+  padding: 0 48px;                          
+}
+
+.carousel-track {
+  position: relative;
+  width: 100%;
+  height: 34vw;                            
+}
+
+.book-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 90%;                              
+  width: auto;
+  overflow: hidden;
+  border-radius: 25px;
+  background: #fae5e5;
+  color: #252525;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(.6);
+  transition: transform .4s ease, left .4s ease, opacity .4s ease;
+}
+
+.book-card.is-active {
+  left: 50%;
+  opacity: 1;
+  z-index: 2;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.book-card.is-prev,
+.book-card.is-next {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(.8);
+}
+
+.book-card.is-prev { left: 16%; }
+.book-card.is-next { left: 84%; }
+
+.book-card img {
+  width: 100%;
+  height: 78%;
+  object-fit: cover;
   display: block;
 }
-.img-bg {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  object-position: right bottom;
+
+.book-info {
+  padding: 12px 16px;
 }
-.img-img {
-  grid-column: 3 / -1;
-  width: 95%;
-  margin-bottom: 380px;
-  height: auto;
-  justify-self: center;          
-  align-self: end;
+
+.book-info h5 { margin: 0; font-size: 20px; }
+.book-info span { font-size: 16px; }
+
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  background: none;
+  border: 0;
+  color: white;
+  font-size: 40px;
+  line-height: 1;
+  cursor: pointer;
 }
-.img-bg  { z-index: -1; }  
-.img-img { z-index: 0; }   
+
+.carousel-btn.prev { left: 0; }
+.carousel-btn.next { right: 0; }
+
+
+/* ================= Адаптив ================= */
+
+/* ---------- Ноутбуки (до 1200px) ---------- */
+@media (max-width: 1200px) {
+  .nav-link, .navbar-brand { font-size: 24px; }
+  .hero-content h1 { font-size: 72px; }
+  .hero-content h4 { font-size: 22px; }
+  .hero-content a  { font-size: 20px; }
+  .new-title { font-size: 40px; }
+}
+
+/* ---------- Планшеты (до 992px) ---------- */
+@media (max-width: 992px) {
+  :root { --gutter: 5vw; }
+  body { column-gap: 12px; }
+
+  .nav-link, .navbar-brand { font-size: 20px; }
+
+  .hero-content { padding-top: 8vh; }
+  .hero-content h1 { font-size: 56px; }
+  .hero-content h4 { font-size: 20px; }
+  .hero-content a  { font-size: 18px; }
+  .hero-btn { gap: 12px; }
+
+  .carousel-track { height: 420px; }
+  .book-card { height: auto; width: 34%; }
+}
+
+/* ---------- Телефоны (до 768px) ---------- */
+@media (max-width: 768px) {
+  :root { --gutter: 16px; }
+  body { column-gap: 8px; }
+
+  .navbar { padding: 10px 12px; }
+  .navbar .container { flex-wrap: wrap; gap: 6px 16px; }
+  .nav-link, .navbar-brand { font-size: 14px; }
+
+  main { padding-top: 24px; }
+
+
+  .hero-content {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-top: 0;
+  }
+  .hero-content h1 { font-size: 44px; }
+  .hero-content h4 { font-size: 18px; }
+  .hero-content a  { font-size: 16px; padding: 8px 12px; text-align: center; }
+  .hero-btn { grid-template-columns: 1fr; gap: 10px; }
+
+  .hero-img {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-right: 0;
+    margin-top: 24px;
+  }
+  .img-img {
+    grid-column: 3 / 11;
+    width: 100%;
+    margin-bottom: 28vw;
+  }
+
+
+  .new-books { margin-top: -40vw; }
+  .new-title { font-size: 32px; }
+
+  .carousel { padding: 0 28px; }
+  .carousel-track { height: 380px; }
+  .book-card { height: auto; width: 62%; }
+  .book-card.is-prev,
+  .book-card.is-next { opacity: 0; }        
+  .carousel-btn { font-size: 32px; }
+
+  footer .container {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+/* ---------- Маленькие телефоны (до 480px) ---------- */
+@media (max-width: 480px) {
+  .hero-content h1 { font-size: 36px; }
+  .hero-content h4 { font-size: 16px; }
+  .nav-link, .navbar-brand { font-size: 12px; }
+  .carousel-track { height: 340px; }
+  .book-card { height: auto; width: 70%; }
+}

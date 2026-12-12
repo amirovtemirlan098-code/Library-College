@@ -44,7 +44,7 @@ def index():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     new_books = conn.execute(
-        "SELECT id, title, cover_url, year FROM books ORDER BY id DESC LIMIT 4"
+        "SELECT id, title, cover_url, year FROM books ORDER BY id DESC LIMIT 8"
     ).fetchall()
     conn.close()
 

@@ -16,27 +16,56 @@
       <img src="{{ url_for('static', filename='img/hero-img.png') }}" alt="Hero Image" class="img-img">
     </div>
   </div>
-  <section class="new-books">
-    <div class="container">
-    <h2 class="mb-4">Новинки</h2>
+  <section id="new" class="new-books">
+  <div class="container">
+    <h2 class="new-title">Новинки</h2>
 
     {% if new_books %}
-      <div class="row">
-        {% for book in new_books %}
-          <div class="col-6 col-md-3 mb-4">
-            <div class="card h-100">
-              <img src="{{ book['cover_url'] }}" class="card-img-top" alt="{{ book['title'] }}">
-              <div class="card-body">
-                <h5 class="card-title">{{ book['title'] }}</h5>
-                <p class="card-text">{{ book['year'] }}</p>
+      <div class="carousel">
+        <button class="carousel-btn prev" type="button" aria-label="Назад">‹</button>
+
+        <div class="carousel-track">
+          {% for book in new_books %}
+            <article class="book-card">
+              <img src="{{ book['cover_url'] }}" alt="{{ book['title'] }}">
+              <div class="book-info">
+                <h5>{{ book['title'] }}</h5>
+                <span>{{ book['year'] }}</span>
               </div>
-            </div>
-          </div>
-        {% endfor %}
+            </article>
+          {% endfor %}
+        </div>
+
+        <button class="carousel-btn next" type="button" aria-label="Вперёд">›</button>
       </div>
     {% else %}
       <p>Пока новинок нет.</p>
     {% endif %}
-    </div>
-  </section>
+  </div>
+</section>
+<script>
+  const cards = document.querySelectorAll('.book-card');
+  let current = 0;
+
+  function render() {
+    const n = cards.length;
+    cards.forEach((card, k) => {
+      card.classList.remove('is-active', 'is-prev', 'is-next');
+      if (k === current) card.classList.add('is-active');
+      else if (k === (current - 1 + n) % n) card.classList.add('is-prev');
+      else if (k === (current + 1) % n) card.classList.add('is-next');
+    });
+  }
+
+  document.querySelector('.carousel-btn.prev')?.addEventListener('click', () => {
+    current = (current - 1 + cards.length) % cards.length;
+    render();
+  });
+  document.querySelector('.carousel-btn.next')?.addEventListener('click', () => {
+    current = (current + 1) % cards.length;
+    render();
+  });
+
+  if (cards.length) render();
+</script>
 {% endblock %}
