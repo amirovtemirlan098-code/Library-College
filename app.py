@@ -2,10 +2,30 @@ import sqlite3
 from flask import Flask, request, redirect, url_for, render_template
 from flask import Flask, request, redirect, url_for, render_template, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
-
+import os
+import uuid
 app = Flask(__name__)
 app.secret_key = "длинная-случайная-строка" 
 DB_PATH = "instance/book.db"
+
+
+UPLOAD_FOLDER = os.path.join(app.root_path, "static", "uploads")
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
+
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024 
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+TABLES = {
+    "books": {
+        "label": "Книги",
+        "columns": ["id", "title", "author_id", "genre", "year",
+                    "total_copies", "available_copies"],
+    },
+    "users": {
+        "label": "Пользователи",
+        "columns": ["id", "full_name", "email", "is_admin"],
+    },
+}
 
 
 def init_db():
@@ -58,7 +78,16 @@ def admin():
         genre = request.form["genre"]
         year = request.form["year"]
         description = request.form["description"]
-        cover_url = request.form["cover_url"]
+        cover = request.files.get("cover")
+        if not cover or cover.filename == "" or not allowed_file(cover.filename):
+            flash("Загрузите картинку в формате png, jpg, jpeg, webp или gif")
+            return redirect(url_for("admin"))
+
+        ext = cover.filename.rsplit(".", 1)[1].lower()
+        filename = f"{uuid.uuid4().hex}.{ext}"        # уникальное имя, чтобы файлы не затирали друг друга
+        cover.save(os.path.join(UPLOAD_FOLDER, filename))
+
+        cover_url = f"uploads/{filename}"
         total_copies = request.form["total_copies"]
         available_copies = request.form["available_copies"]
 
@@ -72,7 +101,29 @@ def admin():
 
         return redirect(url_for("admin"))
 
-    return render_template("admin.html")
+    current = request.args.get("table", "books")
+    if current not in TABLES:          # защита: чужое имя не пропускаем
+        current = "books"
+
+    columns = TABLES[current]["columns"]
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(
+        f"SELECT {', '.join(columns)} FROM {current} ORDER BY id DESC"
+    ).fetchall()
+    conn.close()
+
+    return render_template(
+        "admin.html",
+        tables=TABLES,
+        current=current,
+        columns=columns,
+        rows=rows,
+    )
+
+def allowed_file(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 @app.route("/register", methods=["GET", "POST"])
 def register():

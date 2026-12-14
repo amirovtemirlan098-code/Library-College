@@ -5,7 +5,7 @@
 {% block content %}
 <div class="Add-book-form">
   <h2>Добавить книгу</h2>
-  <form method="POST" action="{{ url_for('admin') }}">
+  <form method="POST" action="{{ url_for('admin') }}" enctype="multipart/form-data">
     <div class="form-group mb-3">
       <label class="form-label">Название</label>
       <input type="text" name="title" class="form-control" required>
@@ -26,10 +26,10 @@
       <label class="form-label">Описание</label>
       <textarea name="description" class="form-control" rows="4"></textarea>
     </div>
-    <div class="form-group  mb-3">
-      <label class="form-label">Ссылка на обложку</label>
-      <input type="text" name="cover_url" class="form-control">
-    </div>
+     <div class="mb-3">
+    <label class="form-label">Обложка</label>
+    <input type="file" name="cover" accept="image/*" class="form-control" required>
+  </div>
     <div class="form-group mb-3">
       <label class="form-label">Всего экземпляров</label>
       <input type="number" name="total_copies" class="form-control" min="0" value="1" required>
@@ -41,4 +41,40 @@
     <button type="submit" class="btn btn-primary">Добавить</button>
   </form>
 </div>
+<section class="db-panel">
+  <div class="db-head">
+    <h2>База данных</h2>
+
+    <form method="GET" action="{{ url_for('admin') }}">
+      <select name="table" class="db-select" onchange="this.form.submit()">
+        {% for key, t in tables.items() %}
+          <option value="{{ key }}" {% if key == current %}selected{% endif %}>
+            {{ t.label }}
+          </option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <div class="db-table-wrap">
+    {% if rows %}
+      <table class="db-table">
+        <thead>
+          <tr>
+            {% for col in columns %}<th>{{ col }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              {% for col in columns %}<td>{{ row[col] }}</td>{% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="db-empty">В этой таблице пока нет записей.</p>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}
