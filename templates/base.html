@@ -13,7 +13,7 @@
       <div class="container">
         <div class="navbar-nav">
           <a class="nav-link" href="{{ url_for('index') }}">Главная страница</a>
-          <a class="nav-link" href="#">Новинки</a>
+          <a class="nav-link" href="{{ url_for('index') }}#new">Новинки</a>
           <a class="nav-link" href="#">Каталог</a>
           {% if session.get('user_id') %}
             {% if session.get('is_admin') %}

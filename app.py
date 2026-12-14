@@ -16,15 +16,9 @@ app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 TABLES = {
-    "books": {
-        "label": "Книги",
-        "columns": ["id", "title", "author_id", "genre", "year",
-                    "total_copies", "available_copies"],
-    },
-    "users": {
-        "label": "Пользователи",
-        "columns": ["id", "full_name", "email", "is_admin"],
-    },
+    "books":   {"label": "Книги",   "columns": ["id", "title", "author_id", "genre", "year", "total_copies", "available_copies"]},
+    "authors": {"label": "Авторы",  "columns": ["id", "full_name", "bio"]},
+    "users":   {"label": "Пользователи", "columns": ["id", "full_name", "email", "is_admin"]},
 }
 
 
@@ -54,6 +48,13 @@ def init_db():
             is_admin BOOLEAN NOT NULL DEFAULT 0
         )
     """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS authors (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            full_name TEXT NOT NULL,
+            bio TEXT NOT NULL
+            )
+        """)
 
     conn.commit()
     conn.close()
@@ -72,37 +73,59 @@ def index():
 
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
+    if not session.get("is_admin"):
+        return redirect(url_for("login"))
+
     if request.method == "POST":
-        title = request.form["title"]
-        author_id = request.form["author_id"]
-        genre = request.form["genre"]
-        year = request.form["year"]
-        description = request.form["description"]
-        cover = request.files.get("cover")
-        if not cover or cover.filename == "" or not allowed_file(cover.filename):
-            flash("Загрузите картинку в формате png, jpg, jpeg, webp или gif")
-            return redirect(url_for("admin"))
+        form_type = request.form.get("form_type")
 
-        ext = cover.filename.rsplit(".", 1)[1].lower()
-        filename = f"{uuid.uuid4().hex}.{ext}"        # уникальное имя, чтобы файлы не затирали друг друга
-        cover.save(os.path.join(UPLOAD_FOLDER, filename))
+        # добавить книгу 
+        if form_type == "book":
+            title = request.form["title"]
+            author_id = request.form["author_id"]
+            genre = request.form["genre"]
+            year = request.form["year"]
+            description = request.form["description"]
+            total_copies = request.form["total_copies"]
+            available_copies = request.form["available_copies"]
 
-        cover_url = f"uploads/{filename}"
-        total_copies = request.form["total_copies"]
-        available_copies = request.form["available_copies"]
+            cover = request.files.get("cover")
+            if not cover or cover.filename == "" or not allowed_file(cover.filename):
+                flash("Загрузите картинку в формате png, jpg, jpeg, webp или gif")
+                return redirect(url_for("admin"))
 
-        conn = sqlite3.connect(DB_PATH)
-        conn.execute(
-            "INSERT INTO books (title, author_id, genre, year, description, cover_url, total_copies, available_copies) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (title, author_id, genre, year, description, cover_url, total_copies, available_copies),
-        )
-        conn.commit()
-        conn.close()
+            ext = cover.filename.rsplit(".", 1)[1].lower()
+            filename = f"{uuid.uuid4().hex}.{ext}"   # уникальное имя, чтобы файлы не затирали друг друга
+            cover.save(os.path.join(UPLOAD_FOLDER, filename))
+            cover_url = f"uploads/{filename}"
+
+            conn = sqlite3.connect(DB_PATH)
+            conn.execute(
+                "INSERT INTO books (title, author_id, genre, year, description, cover_url, total_copies, available_copies) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (title, author_id, genre, year, description, cover_url, total_copies, available_copies),
+            )
+            conn.commit()
+            conn.close()
+
+        #  добавить автора 
+        elif form_type == "author":
+            full_name = request.form["full_name"].strip()
+            bio = request.form.get("bio", "")
+
+            conn = sqlite3.connect(DB_PATH)
+            conn.execute(
+                "INSERT INTO authors (full_name, bio) VALUES (?, ?)",
+                (full_name, bio),
+            )
+            conn.commit()
+            conn.close()
 
         return redirect(url_for("admin"))
 
+    # показать таблицу 
     current = request.args.get("table", "books")
-    if current not in TABLES:          # защита: чужое имя не пропускаем
+    if current not in TABLES:
         current = "books"
 
     columns = TABLES[current]["columns"]
@@ -110,7 +133,7 @@ def admin():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     rows = conn.execute(
-        f"SELECT {', '.join(columns)} FROM {current} ORDER BY id DESC"
+        f"SELECT {', '.join(columns)} FROM {current} ORDER BY id"
     ).fetchall()
     conn.close()
 

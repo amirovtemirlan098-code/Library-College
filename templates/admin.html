@@ -6,6 +6,7 @@
 <div class="Add-book-form">
   <h2>Добавить книгу</h2>
   <form method="POST" action="{{ url_for('admin') }}" enctype="multipart/form-data">
+    <input type="hidden" name="form_type" value="book">
     <div class="form-group mb-3">
       <label class="form-label">Название</label>
       <input type="text" name="title" class="form-control" required>
@@ -41,6 +42,24 @@
     <button type="submit" class="btn btn-primary">Добавить</button>
   </form>
 </div>
+
+<div class="Add-author-form">
+  <h2>Добавить автора</h2>
+  <form method="POST" action="{{ url_for('admin') }}" enctype="multipart/form-data">
+    <input type="hidden" name="form_type" value="author">
+    <div class="form-group mb-3">
+      <label class="form-label">ФИО автора</label>
+      <input type="text" name="full_name" class="form-control" required>
+    </div>
+    <div class="form-group mb-3">
+      <label class="form-label">Биография</label>
+      <textarea name="bio" class="form-control" rows="4"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Добавить</button>
+  </form>
+</div>
+
+
 <section class="db-panel">
   <div class="db-head">
     <h2>База данных</h2>
