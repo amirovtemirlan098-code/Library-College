@@ -27,7 +27,7 @@
         <div class="carousel-track">
           {% for book in new_books %}
             <article class="book-card">
-              <img src="{{ book['cover_url'] }}" alt="{{ book['title'] }}">
+              <img src="{{ book['cover_url']|cover }}" alt="{{ book['title'] }}">
               <div class="book-info">
                 <h5>{{ book['title'] }}</h5>
                 <span>{{ book['year'] }}</span>

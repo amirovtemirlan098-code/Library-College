@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог{% endblock %}
+
+{% block content %}
+<section class="catalog-head">
+  <h1>Каталог</h1>
+
+  <form method="GET" action="{{ url_for('catalog') }}" class="catalog-filters">
+    <input type="text" name="q" value="{{ q }}" class="form-control"
+           placeholder="Название или автор">
+
+    <select name="genre" class="form-select" onchange="this.form.submit()">
+      <option value="">Все жанры</option>
+      {% for g in genres %}
+        <option value="{{ g }}" {% if g == genre %}selected{% endif %}>{{ g }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-primary">Найти</button>
+    {% if q or genre %}
+      <a href="{{ url_for('catalog') }}" class="btn btn-secondary">Сбросить</a>
+    {% endif %}
+  </form>
+</section>
+
+{% if books %}
+  <section class="catalog-grid">
+    {% for book in books %}
+      <article class="catalog-card">
+        <img src="{{ book['cover_url']|cover }}" alt="{{ book['title'] }}">
+        <div class="catalog-info">
+          <h5>{{ book['title'] }}</h5>
+          <p class="catalog-author">{{ book['author'] or 'Автор не указан' }}</p>
+          <p class="catalog-meta">{{ book['genre'] }} · {{ book['year'] }}</p>
+          {% if book['available_copies'] > 0 %}
+            <span class="badge-ok">В наличии: {{ book['available_copies'] }}</span>
+          {% else %}
+            <span class="badge-no">Нет в наличии</span>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+{% else %}
+  <p class="catalog-empty">Ничего не найдено.</p>
+{% endif %}
+{% endblock %}

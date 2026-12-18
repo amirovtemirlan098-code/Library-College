@@ -71,6 +71,50 @@ def index():
 
     return render_template("index.html", new_books=new_books)
 
+@app.route("/catalog")
+def catalog():
+    q = request.args.get("q", "").strip()
+    genre = request.args.get("genre", "").strip()
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    # LIKE в SQLite не различает регистр только для латиницы, поэтому для русского добавляем свою функцию
+    conn.create_function("PYLOWER", 1, lambda s: s.lower() if s else "")
+
+    sql = """
+        SELECT b.id, b.title, b.genre, b.year, b.cover_url, b.available_copies,
+               a.full_name AS author
+        FROM books b
+        LEFT JOIN authors a ON a.id = b.author_id
+        WHERE 1 = 1
+    """
+    params = []
+
+    if q:
+        sql += " AND (PYLOWER(b.title) LIKE ? OR PYLOWER(a.full_name) LIKE ?)"
+        params += [f"%{q.lower()}%", f"%{q.lower()}%"]
+    if genre:
+        sql += " AND b.genre = ?"
+        params.append(genre)
+
+    sql += " ORDER BY b.title"
+
+    books = conn.execute(sql, params).fetchall()
+    genres = [r["genre"] for r in conn.execute(
+        "SELECT DISTINCT genre FROM books ORDER BY genre"
+    ).fetchall()]
+    conn.close()
+
+    return render_template("catalog.html", books=books, genres=genres, q=q, genre=genre)
+
+@app.template_filter("cover")
+def cover_filter(path):
+    if not path:
+        return url_for("static", filename="img/no-cover.png")  
+    if path.startswith(("http://", "https://")):
+        return path                                            
+    return url_for("static", filename=path)
+
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
     if not session.get("is_admin"):

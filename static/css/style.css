@@ -238,7 +238,7 @@ main {
   border-radius: 20px;
   background: #D9D9D9;
   padding: 8px;
-  max-height: 60vh;          /* таблица прокручивается внутри рамки */
+  max-height: 60vh;          
   overflow: auto;
 }
 
@@ -255,12 +255,12 @@ main {
   border-bottom: 1px solid rgba(44, 52, 202, .25);
   max-width: 280px;
   overflow: hidden;
-  text-overflow: ellipsis;   /* длинные тексты обрезаются многоточием */
+  text-overflow: ellipsis;  
   white-space: nowrap;
 }
 
 .db-table th {
-  position: sticky;          /* шапка остаётся видна при прокрутке */
+  position: sticky;         
   top: 0;
   background: #D9D9D9;
   font-weight: var(--medium);
@@ -380,6 +380,100 @@ main {
 .carousel-btn.prev { left: 0; }
 .carousel-btn.next { right: 0; }
 
+/* ============ Каталог ============ */
+.catalog-head {
+  grid-column: 1 / -1;
+  margin-bottom: 24px;
+  margin-top: -24px
+}
+
+.catalog-head h1 {
+  font-size: 72px;
+  font-weight: var(--medium);
+  margin-bottom: 16px;
+  justify-self: center;
+}
+
+.catalog-filters {
+  display: grid;
+  grid-template-columns: 1fr 240px auto auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.catalog-filters .form-control,
+.catalog-filters .form-select {
+  font-family: inherit;
+  font-size: 18px;
+  border: 2px solid var(--primary-color);
+  border-radius: 15px;
+  padding: 9px 18px;
+}
+
+.catalog-filters .btn {
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: var(--medium);
+  border-radius: 15px;
+  padding: 9px 20px;
+}
+
+.catalog-grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;     
+  row-gap: 32px;
+  margin-bottom: 48px;
+}
+
+.catalog-card {
+  grid-column: span 3;                
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid var(--primary-color);
+  border-radius: 25px;
+  background: white;
+  color: black;
+}
+
+.catalog-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.catalog-info {
+  padding: 14px 16px 18px;
+}
+
+.catalog-info h5 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: var(--medium);
+}
+
+.catalog-author { margin: 0; font-size: 16px; }
+.catalog-meta   { margin: 4px 0 10px; font-size: 14px; opacity: .7; }
+
+.badge-ok, .badge-no {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 25px;
+  font-size: 14px;
+  color: white;
+}
+.badge-ok { background: var(--primary-color); }
+.badge-no { background: #252525; }
+
+.catalog-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 20px;
+  margin: 48px 0;
+}
+
 
 /* ================= Адаптив ================= */
 
@@ -407,7 +501,11 @@ main {
 
   .carousel-track { height: 420px; }
   .book-card { height: auto; width: 34%; }
+
+  .catalog-card { grid-column: span 4; }      
+  .catalog-filters { grid-template-columns: 1fr 1fr; }
 }
+
 
 /* ---------- Телефоны (до 768px) ---------- */
 @media (max-width: 768px) {
@@ -458,6 +556,9 @@ main {
     flex-direction: column;
     gap: 12px;
   }
+  .catalog-head h1 { font-size: 44px; }
+  .catalog-card { grid-column: span 6; }    
+  .catalog-filters { grid-template-columns: 1fr; }
 }
 
 /* ---------- Маленькие телефоны (до 480px) ---------- */
@@ -467,4 +568,5 @@ main {
   .nav-link, .navbar-brand { font-size: 12px; }
   .carousel-track { height: 340px; }
   .book-card { height: auto; width: 70%; }
+  .catalog-card { grid-column: 1 / -1; }
 }
