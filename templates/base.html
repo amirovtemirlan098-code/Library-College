@@ -20,6 +20,9 @@
               <a class="nav-link" href="{{ url_for('admin') }}">Админ-панель</a>
             {% endif %}
             <a class="nav-link" href="{{ url_for('logout') }}">Выйти ({{ session['full_name'] }})</a>
+            {% if session.get('user_id') %}
+              <a class="nav-link" href="{{ url_for('my_books') }}">Мои книги</a>
+          {% endif %}
           {% else %}
             <a class="nav-link" href="{{ url_for('login') }}">Вход/Регистрация</a>
           {% endif %}

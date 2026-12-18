@@ -1,7 +1,7 @@
 import sqlite3
-from flask import Flask, request, redirect, url_for, render_template
-from flask import Flask, request, redirect, url_for, render_template, session, flash
+from flask import Flask, request, redirect, url_for, render_template,session, flash , abort
 from werkzeug.security import generate_password_hash, check_password_hash
+from datetime import date, timedelta
 import os
 import uuid
 app = Flask(__name__)
@@ -14,11 +14,12 @@ ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
 
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-
+LOAN_OPTIONS = [7, 14, 21, 30]
 TABLES = {
     "books":   {"label": "Книги",   "columns": ["id", "title", "author_id", "genre", "year", "total_copies", "available_copies"]},
     "authors": {"label": "Авторы",  "columns": ["id", "full_name", "bio"]},
     "users":   {"label": "Пользователи", "columns": ["id", "full_name", "email", "is_admin"]},
+    "booking": {"label": "Выдачи", "columns": ["id", "user_id", "book_id", "booking_date", "return_date", "status"]},
 }
 
 
@@ -55,6 +56,18 @@ def init_db():
             bio TEXT NOT NULL
             )
         """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS booking (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            book_id INTEGER NOT NULL,
+            booking_date TEXT NOT NULL,
+            return_date TEXT NOT NULL,
+            status TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id),
+            FOREIGN KEY (book_id) REFERENCES books(id)
+        )
+    """)
 
     conn.commit()
     conn.close()
@@ -192,6 +205,129 @@ def admin():
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
+
+@app.route("/book/<int:book_id>")
+def book_page(book_id):
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    book = conn.execute("""
+        SELECT b.*, a.full_name AS author, a.bio AS author_bio
+        FROM books b
+        LEFT JOIN authors a ON a.id = b.author_id
+        WHERE b.id = ?
+    """, (book_id,)).fetchone()
+
+    active_loan = None
+    if book and session.get("user_id"):
+        active_loan = conn.execute(
+            "SELECT * FROM booking WHERE user_id = ? AND book_id = ? AND status = 'active'",
+            (session["user_id"], book_id),
+        ).fetchone()
+    conn.close()
+
+    if book is None:
+        abort(404)
+
+    return render_template("book.html", book=book,
+                           loan_options=LOAN_OPTIONS, active_loan=active_loan)
+
+
+@app.route("/book/<int:book_id>/borrow", methods=["POST"])
+def borrow(book_id):
+    if not session.get("user_id"):
+        flash("Войдите, чтобы взять книгу", "error")
+        return redirect(url_for("login"))
+
+    try:
+        days = int(request.form.get("days", 0))
+    except ValueError:
+        days = 0
+    if days not in LOAN_OPTIONS:
+        flash("Выберите срок из списка", "error")
+        return redirect(url_for("book_page", book_id=book_id))
+
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        already = conn.execute(
+            "SELECT 1 FROM booking WHERE user_id = ? AND book_id = ? AND status = 'active'",
+            (session["user_id"], book_id),
+        ).fetchone()
+        if already:
+            flash("Эта книга уже у вас на руках", "error")
+            return redirect(url_for("book_page", book_id=book_id))
+
+        cur = conn.execute(
+            "UPDATE books SET available_copies = available_copies - 1 "
+            "WHERE id = ? AND available_copies > 0", (book_id,)
+        )
+        if cur.rowcount == 0:
+            flash("Свободных экземпляров нет", "error")
+            return redirect(url_for("book_page", book_id=book_id))
+
+        today = date.today()
+        due = today + timedelta(days=days)
+        conn.execute(
+            "INSERT INTO booking (user_id, book_id, booking_date, return_date, status) "
+            "VALUES (?, ?, ?, ?, 'active')",
+            (session["user_id"], book_id, today.isoformat(), due.isoformat()),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    flash(f"Книга выдана на {days} дн. Вернуть нужно до {due.strftime('%d.%m.%Y')}", "success")
+    return redirect(url_for("my_books"))
+
+
+@app.route("/my-books")
+def my_books():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    loans = conn.execute("""
+        SELECT k.id, k.booking_date, k.return_date, k.status,
+               b.id AS book_id, b.title, b.cover_url,
+               a.full_name AS author
+        FROM booking k
+        JOIN books b ON b.id = k.book_id
+        LEFT JOIN authors a ON a.id = b.author_id
+        WHERE k.user_id = ?
+        ORDER BY (k.status = 'returned'), k.return_date
+    """, (session["user_id"],)).fetchall()
+    conn.close()
+
+    return render_template("my_books.html", loans=loans, today=date.today().isoformat())
+
+
+@app.route("/loan/<int:loan_id>/return", methods=["POST"])
+def return_book(loan_id):
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    loan = conn.execute(
+        "SELECT book_id FROM booking WHERE id = ? AND user_id = ? AND status = 'active'",
+        (loan_id, session["user_id"]),
+    ).fetchone()
+    if loan:
+        conn.execute("UPDATE booking SET status = 'returned' WHERE id = ?", (loan_id,))
+        conn.execute(
+            "UPDATE books SET available_copies = MIN(available_copies + 1, total_copies) WHERE id = ?",
+            (loan["book_id"],),
+        )
+        conn.commit()
+        flash("Книга возвращена", "success")
+    conn.close()
+    return redirect(url_for("my_books"))
+
+@app.template_filter("ru_date")
+def ru_date(value):
+    return date.fromisoformat(value).strftime("%d.%m.%Y")
+
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
@@ -247,6 +383,9 @@ def logout():
     session.clear()
     return redirect(url_for("index"))
 
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template("404.html"), 404
 
 if __name__ == "__main__":
     init_db()

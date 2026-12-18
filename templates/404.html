@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Страница не найдена{% endblock %}
+
+{% block content %}
+<section class="error-page">
+  <p class="error-code">404</p>
+  <h1>Страница не найдена</h1>
+  <p class="error-text">
+    Возможно, ссылка устарела или книгу убрали из каталога.
+    Проверьте адрес или вернитесь на главную.
+  </p>
+
+  <div class="error-actions">
+    <a href="{{ url_for('index') }}" class="btn btn-primary">На главную</a>
+    <a href="{{ url_for('catalog') }}" class="btn btn-secondary">В каталог</a>
+  </div>
+</section>
+{% endblock %}

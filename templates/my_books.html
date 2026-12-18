@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Мои книги{% endblock %}
+
+{% block content %}
+<section class="my-books">
+  <h1>Мои книги</h1>
+
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }}">{{ message }}</div>
+  {% endfor %}
+
+  {% if loans %}
+    {% for loan in loans %}
+      <article class="catalog-card {% if loan['status'] == 'returned' %}is-returned{% endif %}">
+        <img src="{{ loan['cover_url']|cover }}" alt="{{ loan['title'] }}">
+
+        <div class="catalog-info">
+          <h5>
+            <a href="{{ url_for('book_page', book_id=loan['book_id']) }}" class="stretched-link">{{ loan['title'] }}</a>
+          </h5>
+          <p class="catalog-author">{{ loan['author'] or 'Автор не указан' }}</p>
+          <p class="catalog-meta">
+            Взята: {{ loan['booking_date']|ru_date }}<br>
+            Вернуть до: {{ loan['return_date']|ru_date }}
+          </p>
+
+          <div class="loan-actions">
+            {% if loan['status'] == 'returned' %}
+              <span class="badge-no">Возвращена</span>
+            {% elif loan['return_date'] < today %}
+              <span class="badge-late">Просрочена</span>
+            {% else %}
+              <span class="badge-ok">На руках</span>
+            {% endif %}
+
+            {% if loan['status'] == 'active' %}
+              <form method="POST" action="{{ url_for('return_book', loan_id=loan['id']) }}">
+                <button type="submit" class="btn btn-secondary">Вернуть</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p class="catalog-empty">Вы пока не брали книг. <a href="{{ url_for('catalog') }}">Перейти в каталог</a></p>
+  {% endif %}
+</section>
+{% endblock %}

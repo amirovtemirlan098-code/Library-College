@@ -474,6 +474,159 @@ main {
   margin: 48px 0;
 }
 
+/* ============ Страница книги ============ */
+.catalog-card { position: relative; }
+
+.catalog-info a,
+.book-info a,
+.loan-info a { color: inherit; text-decoration: none; }
+
+.book-page {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+  margin-bottom: 48px;
+}
+
+.book-cover { grid-column: 1 / 5; }
+.book-cover img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 2px solid var(--primary-color);
+  border-radius: 25px;
+}
+
+.book-details { grid-column: 6 / -1; }
+.book-details h1 {
+  font-size: 64px;
+  font-weight: var(--medium);
+  line-height: 1.05;
+  margin: 8px 0 12px;
+}
+
+.back-link { color: var(--primary-color); text-decoration: none; font-size: 18px; }
+.book-author { font-size: 24px; margin: 0; }
+.book-meta   { opacity: .7; margin: 4px 0 20px; }
+.book-desc   { font-size: 20px; line-height: 1.5; }
+.about-title { font-size: 28px; font-weight: var(--medium); margin-top: 32px; }
+
+.borrow-box {
+  border: 2px solid var(--primary-color);
+  border-radius: 25px;
+  padding: 24px;
+  margin: 24px 0;
+}
+.borrow-box .form-select {
+  max-width: 260px;
+  font-family: inherit;
+  font-size: 18px;
+  border: 2px solid var(--primary-color);
+  border-radius: 25px;
+  padding: 9px 18px;
+}
+.due-hint { margin: 12px 0; }
+
+/* ============ Мои книги ============ */
+
+.my-books {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;    
+  row-gap: 32px;
+  margin-bottom: 48px;
+}
+
+.my-books > h1,
+.my-books > .alert,
+.my-books > .catalog-empty {
+  grid-column: 1 / -1;              
+}
+
+.my-books h1 {
+  font-size: 72px;
+  font-weight: var(--medium);
+  margin-bottom: 0;
+}
+
+.catalog-info a { color: inherit; text-decoration: none; }
+
+.loan-actions {
+  position: relative;
+  z-index: 2;                        
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;                          
+  margin-top: 12px;
+}
+
+.loan-actions form { margin: 0; }
+
+.loan-actions .btn {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: var(--medium);
+  border-radius: 25px;
+  padding: 4px 14px;
+}
+
+.catalog-card.is-returned { opacity: .6; }
+
+.badge-late {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 25px;
+  font-size: 14px;
+  color: white;
+  background: #c0392b;
+}
+
+/* ============ Страница 404 ============ */
+.error-page {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 0 72px;
+}
+
+.error-code {
+  margin: 0;
+  font-size: 220px;
+  font-weight: var(--bold);
+  line-height: 1;
+  color: var(--primary-color);
+}
+
+.error-page h1 {
+  font-size: 48px;
+  font-weight: var(--medium);
+  margin: 8px 0 16px;
+}
+
+.error-text {
+  max-width: 560px;
+  margin: 0 auto 32px;
+  font-size: 20px;
+}
+
+.error-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.error-actions .btn {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: var(--medium);
+  border-radius: 25px;
+  padding: 9px 24px;
+}
+
+
 
 /* ================= Адаптив ================= */
 
@@ -560,6 +713,8 @@ main {
   .catalog-card { grid-column: span 6; }    
   .catalog-filters { grid-template-columns: 1fr; }
 }
+.error-code { font-size: 120px; }
+  .error-page h1 { font-size: 32px; }
 
 /* ---------- Маленькие телефоны (до 480px) ---------- */
 @media (max-width: 480px) {

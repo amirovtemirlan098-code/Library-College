@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book['title'] }}{% endblock %}
+
+{% block content %}
+<section class="book-page">
+  <div class="book-cover">
+    <img src="{{ book['cover_url']|cover }}" alt="{{ book['title'] }}">
+  </div>
+
+  <div class="book-details">
+    <a href="{{ url_for('catalog') }}" class="back-link">← В каталог</a>
+    <h1>{{ book['title'] }}</h1>
+    <p class="book-author">{{ book['author'] or 'Автор не указан' }}</p>
+    <p class="book-meta">{{ book['genre'] }} · {{ book['year'] }}</p>
+    <p class="book-desc">{{ book['description'] }}</p>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }}">{{ message }}</div>
+    {% endfor %}
+
+    <div class="borrow-box">
+      {% if not session.get('user_id') %}
+        <p>Чтобы взять книгу, нужно <a href="{{ url_for('login') }}">войти</a>
+           или <a href="{{ url_for('register') }}">зарегистрироваться</a>.</p>
+
+      {% elif active_loan %}
+        <p>Эта книга у вас на руках до <b>{{ active_loan['due_date']|ru_date }}</b>.</p>
+        <a href="{{ url_for('my_books') }}" class="btn btn-secondary">Мои книги</a>
+
+      {% elif book['available_copies'] > 0 %}
+        <p>В наличии: {{ book['available_copies'] }} из {{ book['total_copies'] }}</p>
+        <form method="POST" action="{{ url_for('borrow', book_id=book['id']) }}">
+          <label for="days" class="form-label">На сколько дней взять</label>
+          <select name="days" id="days" class="form-select">
+            {% for d in loan_options %}
+              <option value="{{ d }}">{{ d }} дней</option>
+            {% endfor %}
+          </select>
+          <p class="due-hint">Вернуть до: <b id="due"></b></p>
+          <button type="submit" class="btn btn-primary">Взять книгу</button>
+        </form>
+
+      {% else %}
+        <p>Сейчас все экземпляры на руках. Загляните позже.</p>
+      {% endif %}
+    </div>
+
+    {% if book['author_bio'] %}
+      <h3 class="about-title">Об авторе</h3>
+      <p class="book-desc">{{ book['author_bio'] }}</p>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+  const sel = document.getElementById('days');
+  const out = document.getElementById('due');
+  if (sel && out) {
+    const update = () => {
+      const d = new Date();
+      d.setDate(d.getDate() + Number(sel.value));
+      out.textContent = d.toLocaleDateString('ru-RU');
+    };
+    sel.addEventListener('change', update);
+    update();
+  }
+</script>
+{% endblock %}
