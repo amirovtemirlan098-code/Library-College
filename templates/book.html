@@ -25,7 +25,7 @@
            или <a href="{{ url_for('register') }}">зарегистрироваться</a>.</p>
 
       {% elif active_loan %}
-        <p>Эта книга у вас на руках до <b>{{ active_loan['due_date']|ru_date }}</b>.</p>
+        <p>Эта книга у вас на руках до <b>{{ active_loan['return_date']|ru_date }}</b>.</p>
         <a href="{{ url_for('my_books') }}" class="btn btn-secondary">Мои книги</a>
 
       {% elif book['available_copies'] > 0 %}
