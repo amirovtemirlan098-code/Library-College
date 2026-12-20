@@ -3,6 +3,22 @@
 {% block title %}Админ-панель{% endblock %}
 
 {% block content %}
+{% for category, message in get_flashed_messages(with_categories=true) %}
+  <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }}">{{ message }}</div>
+{% endfor %}
+
+<div class="Issue-form">
+  <h2>Выдать книгу по коду</h2>
+  <form method="POST" action="{{ url_for('admin') }}">
+    <input type="hidden" name="form_type" value="issue">
+    <div class="form-group mb-3">
+      <label class="form-label">Код брони</label>
+      <input type="text" name="code" class="form-control" maxlength="6"
+             style="text-transform: uppercase;" autocomplete="off" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Выдать</button>
+  </form>
+</div>
 <div class="Add-book-form">
   <h2>Добавить книгу</h2>
   <form method="POST" action="{{ url_for('admin') }}" enctype="multipart/form-data">

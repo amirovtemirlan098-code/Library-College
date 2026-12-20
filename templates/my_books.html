@@ -16,31 +16,46 @@
         <img src="{{ loan['cover_url']|cover }}" alt="{{ loan['title'] }}">
 
         <div class="catalog-info">
-          <h5>
-            <a href="{{ url_for('book_page', book_id=loan['book_id']) }}" class="stretched-link">{{ loan['title'] }}</a>
-          </h5>
-          <p class="catalog-author">{{ loan['author'] or 'Автор не указан' }}</p>
-          <p class="catalog-meta">
-            Взята: {{ loan['booking_date']|ru_date }}<br>
-            Вернуть до: {{ loan['return_date']|ru_date }}
-          </p>
+  <h5>
+    <a href="{{ url_for('book_page', book_id=loan['book_id']) }}" class="stretched-link">{{ loan['title'] }}</a>
+  </h5>
+  <p class="catalog-author">{{ loan['author'] or 'Автор не указан' }}</p>
 
-          <div class="loan-actions">
-            {% if loan['status'] == 'returned' %}
-              <span class="badge-no">Возвращена</span>
-            {% elif loan['return_date'] < today %}
-              <span class="badge-late">Просрочена</span>
-            {% else %}
-              <span class="badge-ok">На руках</span>
-            {% endif %}
+  <p class="catalog-meta">
+    {% if loan['status'] == 'reserved' %}
+      Срок: {{ loan['days'] }} дн. с момента получения
+    {% else %}
+      Взята: {{ loan['booking_date']|ru_date }}<br>
+      Вернуть до: {{ loan['return_date']|ru_date }}
+    {% endif %}
+  </p>
 
-            {% if loan['status'] == 'active' %}
-              <form method="POST" action="{{ url_for('return_book', loan_id=loan['id']) }}">
-                <button type="submit" class="btn btn-secondary">Вернуть</button>
-              </form>
-            {% endif %}
-          </div>
-        </div>
+  {% if loan['status'] == 'reserved' %}
+    <p class="loan-code">{{ loan['code'] }}</p>
+  {% endif %}
+
+  <div class="loan-actions">
+    {% if loan['status'] == 'reserved' %}
+      <span class="badge-wait">Бронь</span>
+      <form method="POST" action="{{ url_for('cancel_booking', loan_id=loan['id']) }}">
+        <button type="submit" class="btn btn-secondary">Отменить</button>
+      </form>
+    {% elif loan['status'] == 'active' %}
+      {% if loan['return_date'] < today %}
+        <span class="badge-late">Просрочена</span>
+      {% else %}
+        <span class="badge-ok">На руках</span>
+      {% endif %}
+      <form method="POST" action="{{ url_for('return_book', loan_id=loan['id']) }}">
+        <button type="submit" class="btn btn-secondary">Вернуть</button>
+      </form>
+    {% elif loan['status'] == 'returned' %}
+      <span class="badge-no">Возвращена</span>
+    {% else %}
+      <span class="badge-no">Отменена</span>
+    {% endif %}
+  </div>
+</div>
       </article>
     {% endfor %}
   {% else %}

@@ -4,10 +4,38 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import date, timedelta
 import os
 import uuid
+import secrets
 app = Flask(__name__)
 app.secret_key = "длинная-случайная-строка" 
 DB_PATH = "instance/book.db"
+RESERVE_DAYS = 2
+CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # без похожих символов: 0/O, 1/I
 
+@app.before_request
+def auto_cancel_reservations():
+    if request.endpoint in (None, "static"):
+        return
+    limit = (date.today() - timedelta(days=RESERVE_DAYS)).isoformat()
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(
+        "SELECT id, book_id FROM booking WHERE status = 'reserved' AND booking_date < ?", (limit,)
+    ).fetchall()
+    for r in rows:
+        conn.execute("UPDATE booking SET status = 'cancelled' WHERE id = ?", (r["id"],))
+        conn.execute(
+            "UPDATE books SET available_copies = MIN(available_copies + 1, total_copies) WHERE id = ?",
+            (r["book_id"],),
+        )
+    conn.commit()
+    conn.close()
+
+    
+def make_code(conn):
+    while True:
+        code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
+        if not conn.execute("SELECT 1 FROM booking WHERE code = ?", (code,)).fetchone():
+            return code
 
 UPLOAD_FOLDER = os.path.join(app.root_path, "static", "uploads")
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
@@ -64,6 +92,7 @@ def init_db():
             booking_date TEXT NOT NULL,
             return_date TEXT NOT NULL,
             status TEXT NOT NULL,
+            code TEXT,
             FOREIGN KEY (user_id) REFERENCES users(id),
             FOREIGN KEY (book_id) REFERENCES books(id)
         )
@@ -78,7 +107,7 @@ def index():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     new_books = conn.execute(
-        "SELECT id, title, cover_url, year FROM books ORDER BY id DESC LIMIT 8"
+        "SELECT id, title, cover_url, year, description FROM books ORDER BY id DESC LIMIT 8"
     ).fetchall()
     conn.close()
 
@@ -177,6 +206,35 @@ def admin():
             )
             conn.commit()
             conn.close()
+        
+        elif form_type == "issue":
+            code = request.form.get("code", "").strip().upper()
+
+            conn = sqlite3.connect(DB_PATH)
+            conn.row_factory = sqlite3.Row
+            row = conn.execute("""
+                SELECT k.id, k.booking_date, k.return_date,
+                       u.full_name, b.title
+                FROM booking k
+                JOIN users u ON u.id = k.user_id
+                JOIN books b ON b.id = k.book_id
+                WHERE k.code = ? AND k.status = 'reserved'
+            """, (code,)).fetchone()
+
+            if row is None:
+                flash("Код не найден или уже использован", "error")
+            else:
+                days = (date.fromisoformat(row["return_date"]) - date.fromisoformat(row["booking_date"])).days
+                today = date.today()
+                due = today + timedelta(days=days)         # срок считается с дня выдачи
+                conn.execute(
+                    "UPDATE booking SET status = 'active', booking_date = ?, return_date = ? WHERE id = ?",
+                    (today.isoformat(), due.isoformat(), row["id"]),
+                )
+                conn.commit()
+                flash(f"Выдано: «{row['title']}», читатель {row['full_name']}. "
+                      f"Вернуть до {due.strftime('%d.%m.%Y')}", "success")
+            conn.close()
 
         return redirect(url_for("admin"))
 
@@ -220,7 +278,7 @@ def book_page(book_id):
     active_loan = None
     if book and session.get("user_id"):
         active_loan = conn.execute(
-            "SELECT * FROM booking WHERE user_id = ? AND book_id = ? AND status = 'active'",
+            "SELECT * FROM booking WHERE user_id = ? AND book_id = ? AND status IN ('reserved', 'active')",
             (session["user_id"], book_id),
         ).fetchone()
     conn.close()
@@ -235,7 +293,7 @@ def book_page(book_id):
 @app.route("/book/<int:book_id>/borrow", methods=["POST"])
 def borrow(book_id):
     if not session.get("user_id"):
-        flash("Войдите, чтобы взять книгу", "error")
+        flash("Войдите, чтобы забронировать книгу", "error")
         return redirect(url_for("login"))
 
     try:
@@ -249,11 +307,11 @@ def borrow(book_id):
     conn = sqlite3.connect(DB_PATH)
     try:
         already = conn.execute(
-            "SELECT 1 FROM booking WHERE user_id = ? AND book_id = ? AND status = 'active'",
+            "SELECT 1 FROM booking WHERE user_id = ? AND book_id = ? AND status IN ('reserved', 'active')",
             (session["user_id"], book_id),
         ).fetchone()
         if already:
-            flash("Эта книга уже у вас на руках", "error")
+            flash("Эта книга уже забронирована или у вас на руках", "error")
             return redirect(url_for("book_page", book_id=book_id))
 
         cur = conn.execute(
@@ -265,17 +323,40 @@ def borrow(book_id):
             return redirect(url_for("book_page", book_id=book_id))
 
         today = date.today()
-        due = today + timedelta(days=days)
+        due = today + timedelta(days=days)      # временная дата, при выдаче пересчитается
+        code = make_code(conn)
         conn.execute(
-            "INSERT INTO booking (user_id, book_id, booking_date, return_date, status) "
-            "VALUES (?, ?, ?, ?, 'active')",
-            (session["user_id"], book_id, today.isoformat(), due.isoformat()),
+            "INSERT INTO booking (user_id, book_id, booking_date, return_date, status, code) "
+            "VALUES (?, ?, ?, ?, 'reserved', ?)",
+            (session["user_id"], book_id, today.isoformat(), due.isoformat(), code),
         )
         conn.commit()
     finally:
         conn.close()
 
-    flash(f"Книга выдана на {days} дн. Вернуть нужно до {due.strftime('%d.%m.%Y')}", "success")
+    flash(f"Книга забронирована. Назовите библиотекарю код {code}", "success")
+    return redirect(url_for("my_books"))
+
+@app.route("/loan/<int:loan_id>/cancel", methods=["POST"])
+def cancel_booking(loan_id):
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute(
+        "SELECT book_id FROM booking WHERE id = ? AND user_id = ? AND status = 'reserved'",
+        (loan_id, session["user_id"]),
+    ).fetchone()
+    if row:
+        conn.execute("UPDATE booking SET status = 'cancelled' WHERE id = ?", (loan_id,))
+        conn.execute(
+            "UPDATE books SET available_copies = MIN(available_copies + 1, total_copies) WHERE id = ?",
+            (row["book_id"],),
+        )
+        conn.commit()
+        flash("Бронь отменена", "success")
+    conn.close()
     return redirect(url_for("my_books"))
 
 
@@ -287,14 +368,15 @@ def my_books():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     loans = conn.execute("""
-        SELECT k.id, k.booking_date, k.return_date, k.status,
+        SELECT k.id, k.booking_date, k.return_date, k.status, k.code,
+               CAST(julianday(k.return_date) - julianday(k.booking_date) AS INTEGER) AS days,
                b.id AS book_id, b.title, b.cover_url,
                a.full_name AS author
         FROM booking k
         JOIN books b ON b.id = k.book_id
         LEFT JOIN authors a ON a.id = b.author_id
         WHERE k.user_id = ?
-        ORDER BY (k.status = 'returned'), k.return_date
+        ORDER BY (k.status IN ('returned', 'cancelled')), k.return_date
     """, (session["user_id"],)).fetchall()
     conn.close()
 

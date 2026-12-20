@@ -20,31 +20,36 @@
     {% endfor %}
 
     <div class="borrow-box">
-      {% if not session.get('user_id') %}
-        <p>Чтобы взять книгу, нужно <a href="{{ url_for('login') }}">войти</a>
-           или <a href="{{ url_for('register') }}">зарегистрироваться</a>.</p>
+  {% if not session.get('user_id') %}
+    <p>Чтобы забронировать книгу, нужно <a href="{{ url_for('login') }}">войти</a>
+       или <a href="{{ url_for('register') }}">зарегистрироваться</a>.</p>
 
-      {% elif active_loan %}
-        <p>Эта книга у вас на руках до <b>{{ active_loan['return_date']|ru_date }}</b>.</p>
-        <a href="{{ url_for('my_books') }}" class="btn btn-secondary">Мои книги</a>
+  {% elif active_loan and active_loan['status'] == 'reserved' %}
+    <p>Книга забронирована. Назовите этот код библиотекарю:</p>
+    <p class="loan-code">{{ active_loan['code'] }}</p>
+    <a href="{{ url_for('my_books') }}" class="btn btn-secondary">Мои книги</a>
 
-      {% elif book['available_copies'] > 0 %}
-        <p>В наличии: {{ book['available_copies'] }} из {{ book['total_copies'] }}</p>
-        <form method="POST" action="{{ url_for('borrow', book_id=book['id']) }}">
-          <label for="days" class="form-label">На сколько дней взять</label>
-          <select name="days" id="days" class="form-select">
-            {% for d in loan_options %}
-              <option value="{{ d }}">{{ d }} дней</option>
-            {% endfor %}
-          </select>
-          <p class="due-hint">Вернуть до: <b id="due"></b></p>
-          <button type="submit" class="btn btn-primary">Взять книгу</button>
-        </form>
+  {% elif active_loan %}
+    <p>Эта книга у вас на руках до <b>{{ active_loan['return_date']|ru_date }}</b>.</p>
+    <a href="{{ url_for('my_books') }}" class="btn btn-secondary">Мои книги</a>
 
-      {% else %}
-        <p>Сейчас все экземпляры на руках. Загляните позже.</p>
-      {% endif %}
-    </div>
+  {% elif book['available_copies'] > 0 %}
+    <p>В наличии: {{ book['available_copies'] }} из {{ book['total_copies'] }}</p>
+    <form method="POST" action="{{ url_for('borrow', book_id=book['id']) }}">
+      <label for="days" class="form-label">На сколько дней взять</label>
+      <select name="days" id="days" class="form-select">
+        {% for d in loan_options %}
+          <option value="{{ d }}">{{ d }} дней</option>
+        {% endfor %}
+      </select>
+      <p class="due-hint">Срок отсчитывается с момента получения книги в библиотеке.</p>
+      <button type="submit" class="btn btn-primary">Забронировать</button>
+    </form>
+
+  {% else %}
+    <p>Сейчас все экземпляры заняты. Загляните позже.</p>
+  {% endif %}
+</div>
 
     {% if book['author_bio'] %}
       <h3 class="about-title">Об авторе</h3>

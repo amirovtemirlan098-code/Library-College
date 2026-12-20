@@ -26,18 +26,51 @@
 
         <div class="carousel-track">
           {% for book in new_books %}
-            <article class="book-card">
-              <img src="{{ book['cover_url']|cover }}" alt="{{ book['title'] }}">
-              <div class="book-info">
-                <h5>{{ book['title'] }}</h5>
-                <span>{{ book['year'] }}</span>
+          <article class="book-card" data-description="{{ book['description'] }}">
+            <a href="{{ url_for('book_page', book_id=book['id']) }}" class="book-link">
+            <img src="{{ book['cover_url']|cover }}" alt="{{ book['title'] }}">
+            <div class="book-info">
+              <h5>{{ book['title'] }}</h5>
+              <span>{{ book['year'] }}</span>
             </div>
+            </a>
             </article>
           {% endfor %}
         </div>
 
         <button class="carousel-btn next" type="button" aria-label="Вперёд">›</button>
       </div>
+      <div class="carousel-desc" id="carousel-desc">
+        <p class="carousel-desc-text"></p>
+      </div>
+
+      <script>
+        (function () {
+          const track = document.querySelector('.carousel-track');
+          const box = document.getElementById('carousel-desc');
+          if (!track || !box) return;
+
+          const text = box.querySelector('.carousel-desc-text');
+          const link = box.querySelector('.carousel-desc-link');
+
+          function sync() {
+            const active = track.querySelector('.book-card.is-active');
+            if (!active) return;
+            text.textContent = active.dataset.description || '';
+            link.href = active.querySelector('.book-link').href;
+          }
+
+          // срабатывает, когда твой скрипт переключает классы is-active / is-prev / is-next
+          new MutationObserver(sync).observe(track, {
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class']
+          });
+
+          sync();
+          window.addEventListener('load', sync);
+        })();
+      </script>
     {% else %}
       <p>Пока новинок нет.</p>
     {% endif %}

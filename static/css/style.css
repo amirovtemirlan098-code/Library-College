@@ -106,7 +106,9 @@ main {
   text-decoration: none;
   border-radius: 25px;
 }
-
+.btn{
+  border-radius: 25px;
+}
 .btn-secondary {
   border: 2px solid var(--primary-color);
   background: white;
@@ -161,6 +163,19 @@ main {
 }
 
 /*            Добавить книгу             */
+
+.Issue-form {
+  grid-column: 1 / -1;
+  margin-bottom: 60px;
+  border: 2px solid var(--primary-color);
+  border-radius: 25px;
+  padding: 24px;
+}
+.Issue-form h2 { font-size: 56px; font-weight: var(--medium); padding-bottom: 10px; }
+.Issue-form label { font-size: 20px; font-weight: var(--regular); }
+
+
+
 .Add-book-form {
   grid-column: 1 / -1;
   border: 2px solid var(--primary-color);
@@ -289,7 +304,26 @@ main {
   border-top: 2px solid white;
   position: relative;
   z-index: 2;
-  padding-bottom: 20vh;
+  padding-bottom: 10vh;
+}
+.book-link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.book-link img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}
+.book-card.is-prev,
+.book-card.is-next {
+  pointer-events: auto;   
 }
 
 .new-books .container {
@@ -355,6 +389,23 @@ main {
   height: 78%;
   object-fit: cover;
   display: block;
+}
+
+.carousel-desc {
+  max-width: 720px;
+  margin: 10px auto 0;
+  text-align: center;
+  color: white;
+}
+
+.carousel-desc-text {
+  margin: 0 0 12px;
+  font-size: 20px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;          
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .book-info {
@@ -507,16 +558,33 @@ main {
   margin: 8px 0 12px;
 }
 
-.back-link { color: var(--primary-color); text-decoration: none; font-size: 18px; }
-.book-author { font-size: 24px; margin: 0; }
-.book-meta   { opacity: .7; margin: 4px 0 20px; }
-.book-desc   { font-size: 20px; line-height: 1.5; }
-.about-title { font-size: 28px; font-weight: var(--medium); margin-top: 32px; }
+.back-link { 
+  color: var(--primary-color); 
+  text-decoration: none;
+  font-size: 18px; 
+}
+.book-author { 
+  font-size: 24px; 
+  margin: 0; 
+}
+.book-meta   { 
+  opacity: .7; 
+  margin: 4px 0 20px; 
+}
+.book-desc   { 
+  font-size: 20px; 
+  line-height: 1.5; 
+}
+.about-title { 
+  font-size: 28px; 
+  font-weight: var(--medium); 
+  margin-top: 32px; 
+}
 
 .borrow-box {
   border: 2px solid var(--primary-color);
   border-radius: 25px;
-  padding: 24px;
+  padding: 18px;
   margin: 24px 0;
 }
 .borrow-box .form-select {
@@ -528,6 +596,13 @@ main {
   padding: 9px 18px;
 }
 .due-hint { margin: 12px 0; }
+
+.borrow-box #not{
+  margin: 0px;
+  padding: 0px;
+  font-size: 20px;
+}
+
 
 /* ============ Мои книги ============ */
 
@@ -544,7 +619,22 @@ main {
 .my-books > .catalog-empty {
   grid-column: 1 / -1;              
 }
+.loan-code {
+  margin: 8px 0;
+  font-size: 20px;
+  font-weight: var(--bold);
+  letter-spacing: 4px;
+  color: var(--primary-color);
+}
 
+.badge-wait {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 25px;
+  font-size: 14px;
+  color: white;
+  background: var(--primary-color);
+}
 .my-books h1 {
   font-size: 72px;
   font-weight: var(--medium);
