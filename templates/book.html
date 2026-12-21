@@ -21,7 +21,7 @@
 
     <div class="borrow-box">
   {% if not session.get('user_id') %}
-    <p>Чтобы забронировать книгу, нужно <a href="{{ url_for('login') }}">войти</a>
+    <p id="not">Чтобы забронировать книгу, нужно <a href="{{ url_for('login') }}">войти</a>
        или <a href="{{ url_for('register') }}">зарегистрироваться</a>.</p>
 
   {% elif active_loan and active_loan['status'] == 'reserved' %}

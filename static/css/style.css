@@ -2,10 +2,29 @@
 
 :root {
   --primary-color: #2C34CA;
+  --accent: #2C34CA;          /* для рамок и цветного текста на фоне страницы */
+  --bg: #ffffff;
+  --text: #212529;
+  --card-bg: #ffffff;
+  --card-text: #000000;
+  --surface-2: #D9D9D9;       /* серые панели: таблица, селект */
+  --footer-bg: #252525;
+  --badge-dark: #252525;
   --gutter: 8vw;
   --regular: 400;
   --bold: 700;
   --medium: 500;
+}
+
+[data-bs-theme="dark"] {
+  --accent: #8E95FF;          /* светлее, чтобы рамки были видны на тёмном */
+  --bg: #292929;
+  --text: #ffffff;
+  --card-bg: #1e1e24;
+  --card-text: #f1f1f1;
+  --surface-2: #26262e;
+  --footer-bg: #0b0b0b;
+  --badge-dark: #555555;
 }
 
 body {
@@ -17,8 +36,27 @@ body {
   margin: 0;
   overflow-x: clip;                 
   font-family: 'Iosevka Charon', monospace;
+  background: var(--bg);
+  color: var(--text);
+}
+header {
+  position: relative;               /* от него считаем положение кнопки */
 }
 
+.theme-toggle {
+  position: absolute;
+  top: 8px;                         /* подбери, чтобы центр кнопки совпал с центром панели */
+  left: calc(100% + 16px);          /* от правого края панели, в поле страницы */
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: #D9D9D9;
+  color: #111;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
 
 header {
   grid-column: 1 / -1;
@@ -82,7 +120,6 @@ main {
   grid-row: 1;
   align-self: start;
   padding-top: 15vh;
-  color: black;
   z-index: 1;
 }
 
@@ -110,9 +147,9 @@ main {
   border-radius: 25px;
 }
 .btn-secondary {
-  border: 2px solid var(--primary-color);
-  background: white;
-  color: black;
+  border: 2px solid var(--accent);
+  background: var(--bg);          /* было white */
+  color: var(--text);            
 }
 
 .btn-primary {
@@ -243,15 +280,16 @@ main {
   padding: 8px 16px;
   border: 1px solid var(--primary-color);
   border-radius: 12px;
-  background: #D9D9D9;
-  color: black;
+  background: var(--surface-2); 
+  color: var(--text);
   cursor: pointer;
 }
 
 .db-table-wrap {
   border: 1px solid var(--primary-color);
   border-radius: 20px;
-  background: #D9D9D9;
+  background: var(--surface-2);   /* было #D9D9D9 */
+  color: var(--text);
   padding: 8px;
   max-height: 60vh;          
   overflow: auto;
@@ -277,7 +315,7 @@ main {
 .db-table th {
   position: sticky;         
   top: 0;
-  background: #D9D9D9;
+  background: var(--surface-2);
   font-weight: var(--medium);
 }
 
@@ -358,8 +396,8 @@ main {
   width: 30%;
   overflow: hidden;
   border-radius: 25px;
-  background: white;
-  color: black;
+  background: var(--card-bg);
+  color: var(--card-text);
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, -50%) scale(.6);
@@ -484,8 +522,8 @@ main {
   overflow: hidden;
   border: 2px solid var(--primary-color);
   border-radius: 25px;
-  background: white;
-  color: black;
+  background: var(--card-bg);     /* было white */
+  color: var(--card-text);
 }
 
 .catalog-card img {
@@ -526,7 +564,9 @@ main {
 }
 
 /* ============ Страница книги ============ */
-.catalog-card { position: relative; }
+.catalog-card {
+  position: relative; 
+  }
 
 .catalog-info a,
 .book-info a,
@@ -674,6 +714,7 @@ main {
   background: #c0392b;
 }
 
+
 /* ============ Страница 404 ============ */
 .error-page {
   grid-column: 1 / -1;
@@ -802,10 +843,10 @@ main {
   .catalog-head h1 { font-size: 44px; }
   .catalog-card { grid-column: span 6; }    
   .catalog-filters { grid-template-columns: 1fr; }
-}
-.error-code { font-size: 120px; }
-  .error-page h1 { font-size: 32px; }
 
+  .error-code { font-size: 120px; }
+  .error-page h1 { font-size: 32px; }
+}
 /* ---------- Маленькие телефоны (до 480px) ---------- */
 @media (max-width: 480px) {
   .hero-content h1 { font-size: 36px; }

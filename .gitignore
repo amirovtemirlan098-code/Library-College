@@ -223,3 +223,4 @@ __marimo__/
 .streamlit/secrets.toml
 
 createAdmin.py
+static/uploads/
