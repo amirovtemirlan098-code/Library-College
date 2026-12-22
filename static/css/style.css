@@ -2,12 +2,12 @@
 
 :root {
   --primary-color: #2C34CA;
-  --accent: #2C34CA;          /* для рамок и цветного текста на фоне страницы */
+  --accent: #2C34CA;         
   --bg: #ffffff;
   --text: #212529;
   --card-bg: #ffffff;
   --card-text: #000000;
-  --surface-2: #D9D9D9;       /* серые панели: таблица, селект */
+  --surface-2: #D9D9D9;      
   --footer-bg: #252525;
   --badge-dark: #252525;
   --gutter: 8vw;
@@ -17,7 +17,7 @@
 }
 
 [data-bs-theme="dark"] {
-  --accent: #8E95FF;          /* светлее, чтобы рамки были видны на тёмном */
+  --accent: #8E95FF;          
   --bg: #292929;
   --text: #ffffff;
   --card-bg: #1e1e24;
@@ -522,7 +522,7 @@ main {
   overflow: hidden;
   border: 2px solid var(--primary-color);
   border-radius: 25px;
-  background: var(--card-bg);     /* было white */
+  background: var(--card-bg);     
   color: var(--card-text);
 }
 

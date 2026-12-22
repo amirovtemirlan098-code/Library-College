@@ -6,10 +6,11 @@ import os
 import uuid
 import secrets
 app = Flask(__name__)
-app.secret_key = "длинная-случайная-строка" 
-DB_PATH = "instance/book.db"
+app.secret_key = "<LibrariCollegeIT>#6" 
+os.makedirs(app.instance_path, exist_ok=True)       
+DB_PATH = os.path.join(app.instance_path, "book.db")
 RESERVE_DAYS = 2
-CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # без похожих символов: 0/O, 1/I
+CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   
 
 @app.before_request
 def auto_cancel_reservations():

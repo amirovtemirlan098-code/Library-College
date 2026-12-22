@@ -114,29 +114,6 @@ Library-College/
 
 > Заходите всегда по одному адресу (`127.0.0.1` или `localhost`). Для браузера это разные сайты, и сохранённая тема оформления у них будет разной.
 
-## Создание администратора
-
-Администратор создаётся заранее отдельным скриптом, регистрация через сайт даёт только обычного читателя. Запустите после первого старта сайта (когда таблицы уже созданы):
-
-```python
-# create_admin.py
-import sqlite3
-from werkzeug.security import generate_password_hash
-
-conn = sqlite3.connect("instance/book.db")
-conn.execute(
-    "INSERT INTO users (full_name, email, password_hash, is_admin) VALUES (?, ?, ?, ?)",
-    ("Администратор", "admin@example.com", generate_password_hash("ВАШ_НАДЁЖНЫЙ_ПАРОЛЬ"), 1),
-)
-conn.commit()
-conn.close()
-print("Админ создан")
-```
-
-```bash
-python create_admin.py
-```
-
 После этого войдите на сайте под этой почтой и паролем. Не храните пароль в открытом виде в репозитории: после создания администратора удалите пароль из скрипта или сам скрипт.
 
 
