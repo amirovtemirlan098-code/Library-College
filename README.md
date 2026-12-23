@@ -99,7 +99,7 @@ Library-College/
 3. Установите Flask:
 
    ```bash
-   pip install flask
+   pip install -r requirements.txt
    ```
 
 4. Запустите сайт:
