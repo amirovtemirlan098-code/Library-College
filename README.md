@@ -90,7 +90,8 @@ Library-College/
    python -m venv venv
 
    # Windows
-   venv\Scripts\activate
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+   venv\Scripts\Activate.ps1
 
    # Linux / macOS
    source venv/bin/activate
