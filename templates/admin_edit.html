@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Изменить запись{% endblock %}
+
+{% block content %}
+<section class="edit-page">
+  <a href="{{ url_for('admin', table=table) }}" class="back-link">← В админ-панель</a>
+  <h1>Изменить: {{ label }} № {{ row_id }}</h1>
+
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }}">{{ message }}</div>
+  {% endfor %}
+
+  {% if info %}
+    <div class="edit-info">
+      <p>Читатель: <b>{{ info['reader'] }}</b></p>
+      <p>Книга: <b>{{ info['book'] }}</b></p>
+      {% if info['code'] %}<p>Код брони: <b>{{ info['code'] }}</b></p>{% endif %}
+    </div>
+  {% endif %}
+
+  <form method="POST" enctype="multipart/form-data">
+    {% for col, field_label, kind, required in fields %}
+      <div class="mb-3">
+        {% if kind == 'checkbox' %}
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="{{ col }}" id="{{ col }}"
+                   {% if data[col] %}checked{% endif %}>
+            <label class="form-check-label" for="{{ col }}">{{ field_label }}</label>
+          </div>
+
+        {% else %}
+          <label class="form-label" for="{{ col }}">{{ field_label }}</label>
+
+          {% if kind == 'textarea' %}
+            <textarea class="form-control" name="{{ col }}" id="{{ col }}" rows="6">{{ data[col] }}</textarea>
+
+          {% elif kind == 'select' %}
+            <select class="form-select" name="{{ col }}" id="{{ col }}">
+              {% for value, text in statuses %}
+                <option value="{{ value }}" {% if data[col] == value %}selected{% endif %}>{{ text }}</option>
+              {% endfor %}
+            </select>
+
+          {% else %}
+            <input class="form-control" type="{{ kind }}" name="{{ col }}" id="{{ col }}"
+                   value="{{ data[col] }}" {% if kind == 'number' %}min="0"{% endif %}>
+          {% endif %}
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    {% if table == 'books' %}
+      <div class="mb-3">
+        <label class="form-label" for="cover">Обложка</label>
+        <img src="{{ data['cover_url']|cover }}" alt="" class="cover-preview">
+        <input class="form-control" type="file" name="cover" id="cover" accept="image/*">
+        <div class="form-text">Оставьте пустым, чтобы не менять обложку.</div>
+      </div>
+    {% endif %}
+
+    <div class="edit-actions">
+      <button type="submit" class="btn btn-primary">Сохранить</button>
+      <a href="{{ url_for('admin', table=table) }}" class="btn btn-secondary">Отмена</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

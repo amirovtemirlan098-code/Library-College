@@ -5,12 +5,290 @@ from datetime import date, timedelta
 import os
 import uuid
 import secrets
+from functools import wraps
+
+
 app = Flask(__name__)
 app.secret_key = "<LibrariCollegeIT>#6" 
 os.makedirs(app.instance_path, exist_ok=True)       
 DB_PATH = os.path.join(app.instance_path, "book.db")
 RESERVE_DAYS = 2
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   
+
+ACTIVE_STATUSES = ("reserved", "active")
+STATUS_CHOICES = [
+    ("reserved", "Забронирована"),
+    ("active", "На руках"),
+    ("returned", "Возвращена"),
+    ("cancelled", "Отменена"),
+]
+
+EDITABLE = {
+    "books": [
+        ("title", "Название", "text", True),
+        ("author_id", "ID автора", "number", True),
+        ("genre", "Жанр", "text", True),
+        ("year", "Год издания", "number", True),
+        ("description", "Описание", "textarea", True),
+        ("total_copies", "Всего экземпляров", "number", True),
+        ("available_copies", "Доступно экземпляров", "number", True),
+    ],
+    "authors": [
+        ("full_name", "ФИО", "text", True),
+        ("bio", "Биография", "textarea", True),
+    ],
+    "users": [
+        ("full_name", "ФИО", "text", True),
+        ("email", "Email", "email", True),
+        ("is_admin", "Администратор", "checkbox", False),
+    ],
+    "booking": [
+        ("status", "Статус", "select", True),
+        ("booking_date", "Дата брони / выдачи", "date", True),
+        ("return_date", "Вернуть до", "date", True),
+    ],
+}
+
+def admin_required(view):
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        if not session.get("is_admin"):
+            return redirect(url_for("login"))
+        return view(*args, **kwargs)
+    return wrapper
+
+
+def remove_cover(cover_url):
+    """Удаляет файл обложки из static/uploads (только оттуда)."""
+    if cover_url and cover_url.startswith("uploads/"):
+        path = os.path.join(UPLOAD_FOLDER, os.path.basename(cover_url))
+        if os.path.exists(path):
+            os.remove(path)
+
+def parse_form(table, form):
+    """Проверяет поля формы и приводит их к нужным типам."""
+    values, errors = {}, []
+    for col, label, kind, required in EDITABLE[table]:
+        if kind == "checkbox":
+            values[col] = 1 if form.get(col) else 0
+            continue
+
+        raw = form.get(col, "").strip()
+        if required and not raw:
+            errors.append(f"Поле «{label}» не заполнено")
+            continue
+
+        if kind == "number":
+            try:
+                number = int(raw)
+            except ValueError:
+                errors.append(f"Поле «{label}» должно быть целым числом")
+                continue
+            if number < 0:
+                errors.append(f"Поле «{label}» не может быть отрицательным")
+                continue
+            values[col] = number
+        elif kind == "date":
+            try:
+                date.fromisoformat(raw)
+            except ValueError:
+                errors.append(f"Поле «{label}»: неверная дата")
+                continue
+            values[col] = raw
+        elif kind == "select":
+            if raw not in dict(STATUS_CHOICES):
+                errors.append(f"Поле «{label}»: недопустимое значение")
+                continue
+            values[col] = raw
+        elif kind == "email":
+            values[col] = raw.lower()
+        else:
+            values[col] = raw
+    return values, errors
+
+
+def validate_extra(conn, table, row_id, values):
+    """Проверки, которым нужна база."""
+    errors = []
+    if table == "books":
+        if not conn.execute("SELECT 1 FROM authors WHERE id = ?", (values["author_id"],)).fetchone():
+            errors.append("Автора с таким ID нет")
+        if values["available_copies"] > values["total_copies"]:
+            errors.append("Доступных экземпляров не может быть больше, чем всего")
+    elif table == "users":
+        if row_id == session.get("user_id") and not values["is_admin"]:
+            errors.append("Нельзя снять права администратора с самого себя")
+    elif table == "booking":
+        if values["return_date"] < values["booking_date"]:
+            errors.append("Дата возврата раньше даты выдачи")
+    return errors
+
+
+def apply_booking_stock(conn, row, new_status):
+    """При смене статуса брони сама пересчитывает остаток экземпляров."""
+    was = row["status"] in ACTIVE_STATUSES
+    now = new_status in ACTIVE_STATUSES
+    if was and not now:
+        conn.execute(
+            "UPDATE books SET available_copies = MIN(available_copies + 1, total_copies) WHERE id = ?",
+            (row["book_id"],),
+        )
+    elif not was and now:
+        cur = conn.execute(
+            "UPDATE books SET available_copies = available_copies - 1 "
+            "WHERE id = ? AND available_copies > 0", (row["book_id"],),
+        )
+        if cur.rowcount == 0:
+            return "Свободных экземпляров этой книги нет, статус не изменён"
+    return None
+
+
+@app.route("/admin/edit/<table>/<int:row_id>", methods=["GET", "POST"])
+@admin_required
+def admin_edit(table, row_id):
+    if table not in EDITABLE:          # имя таблицы берём только из списка
+        abort(404)
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        row = conn.execute(f"SELECT * FROM {table} WHERE id = ?", (row_id,)).fetchone()
+        if row is None:
+            abort(404)
+
+        info = None
+        if table == "booking":
+            info = conn.execute(
+                "SELECT u.full_name AS reader, b.title AS book, k.code AS code "
+                "FROM booking k "
+                "JOIN users u ON u.id = k.user_id "
+                "JOIN books b ON b.id = k.book_id "
+                "WHERE k.id = ?", (row_id,),
+            ).fetchone()
+
+        data = dict(row)
+
+        if request.method == "POST":
+            values, errors = parse_form(table, request.form)
+
+            if not errors:
+                errors += validate_extra(conn, table, row_id, values)
+
+            new_cover = None
+            if table == "books":
+                cover = request.files.get("cover")
+                if cover and cover.filename:
+                    if allowed_file(cover.filename):
+                        new_cover = cover
+                    else:
+                        errors.append("Обложка должна быть png, jpg, jpeg, webp или gif")
+
+            if not errors and table == "booking":
+                stock_error = apply_booking_stock(conn, row, values["status"])
+                if stock_error:
+                    errors.append(stock_error)
+
+            if not errors:
+                old_cover = row["cover_url"] if table == "books" else None
+                if new_cover:
+                    ext = new_cover.filename.rsplit(".", 1)[1].lower()
+                    filename = f"{uuid.uuid4().hex}.{ext}"
+                    new_cover.save(os.path.join(UPLOAD_FOLDER, filename))
+                    values["cover_url"] = f"uploads/{filename}"
+
+                sets = ", ".join(f"{col} = ?" for col in values)
+                try:
+                    conn.execute(
+                        f"UPDATE {table} SET {sets} WHERE id = ?",
+                        (*values.values(), row_id),
+                    )
+                    conn.commit()
+                except sqlite3.IntegrityError:
+                    conn.rollback()
+                    errors.append("Такое значение уже используется (проверьте email)")
+                else:
+                    if new_cover:
+                        remove_cover(old_cover)
+                    flash("Изменения сохранены", "success")
+                    return redirect(url_for("admin", table=table))
+
+            for message in errors:
+                flash(message, "error")
+            # оставляем в форме то, что ввёл админ
+            for col, _, kind, _ in EDITABLE[table]:
+                data[col] = (1 if request.form.get(col) else 0) if kind == "checkbox" \
+                    else request.form.get(col, "")
+
+        return render_template(
+            "admin_edit.html",
+            table=table,
+            label=TABLES[table]["label"],
+            row_id=row_id,
+            fields=EDITABLE[table],
+            data=data,
+            statuses=STATUS_CHOICES,
+            info=info,
+        )
+    finally:
+        conn.close()
+
+
+@app.route("/admin/delete/<table>/<int:row_id>", methods=["POST"])
+@admin_required
+def admin_delete(table, row_id):
+    if table not in EDITABLE:
+        abort(404)
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    cover_to_remove = None
+    try:
+        row = conn.execute(f"SELECT * FROM {table} WHERE id = ?", (row_id,)).fetchone()
+        if row is None:
+            flash("Запись не найдена", "error")
+            return redirect(url_for("admin", table=table))
+
+        problem = None
+        if table == "authors":
+            if conn.execute("SELECT 1 FROM books WHERE author_id = ?", (row_id,)).fetchone():
+                problem = "Нельзя удалить автора, у которого есть книги. Сначала удалите или измените книги."
+        elif table == "books":
+            if conn.execute(
+                "SELECT 1 FROM booking WHERE book_id = ? AND status IN ('reserved', 'active')", (row_id,)
+            ).fetchone():
+                problem = "Книга сейчас забронирована или на руках, удалить её нельзя."
+        elif table == "users":
+            if row_id == session.get("user_id"):
+                problem = "Нельзя удалить самого себя."
+            elif conn.execute(
+                "SELECT 1 FROM booking WHERE user_id = ? AND status IN ('reserved', 'active')", (row_id,)
+            ).fetchone():
+                problem = "У пользователя есть бронь или книга на руках, удалить его нельзя."
+
+        if problem:
+            flash(problem, "error")
+            return redirect(url_for("admin", table=table))
+
+        if table == "books":
+            conn.execute("DELETE FROM booking WHERE book_id = ?", (row_id,))   # история выдач этой книги
+            cover_to_remove = row["cover_url"]
+        elif table == "users":
+            conn.execute("DELETE FROM booking WHERE user_id = ?", (row_id,))
+        elif table == "booking" and row["status"] in ACTIVE_STATUSES:
+            conn.execute(
+                "UPDATE books SET available_copies = MIN(available_copies + 1, total_copies) WHERE id = ?",
+                (row["book_id"],),
+            )
+
+        conn.execute(f"DELETE FROM {table} WHERE id = ?", (row_id,))
+        conn.commit()
+    finally:
+        conn.close()
+
+    remove_cover(cover_to_remove)
+    flash("Запись удалена", "success")
+    return redirect(url_for("admin", table=table))
+
 
 @app.before_request
 def auto_cancel_reservations():

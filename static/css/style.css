@@ -757,7 +757,43 @@ main {
   padding: 9px 24px;
 }
 
+/* ============ Изменение записи ============ */
+.edit-page { grid-column: 1 / -1; max-width: 760px; margin-bottom: 48px; }
+.edit-page h1 { font-size: 48px; font-weight: var(--medium); margin: 8px 0 24px; }
+.edit-page label { font-size: 20px; }
 
+.edit-page .form-control,
+.edit-page .form-select {
+  font-family: inherit;
+  font-size: 18px;
+  border: 2px solid var(--accent);
+  border-radius: 15px;
+  padding: 9px 18px;
+}
+
+.edit-info {
+  border: 2px solid var(--accent);
+  border-radius: 20px;
+  padding: 12px 20px;
+  margin-bottom: 24px;
+}
+.edit-info p { margin: 4px 0; }
+
+.cover-preview {
+  display: block;
+  width: 120px;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 15px;
+  margin-bottom: 12px;
+}
+
+.edit-actions { display: flex; gap: 12px; margin-top: 24px; }
+.edit-actions .btn { font-family: inherit; font-size: 18px; font-weight: var(--medium); padding: 9px 24px; }
+
+.db-actions { display: flex; gap: 8px; align-items: center; }
+.db-actions form { margin: 0; }
+.db-actions .btn { font-family: inherit; font-size: 14px; padding: 2px 12px; }
 
 /* ================= Адаптив ================= */
 
