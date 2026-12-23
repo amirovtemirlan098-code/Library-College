@@ -7,9 +7,13 @@
     <h1 class="mb-4">Библиотека колледжа</h1>
     <h4>«Я получил образование в библиотеке. Совершенно бесплатно» — Рэй Брэдбери.</h4>
     <div class="hero-btn">
-      <a href="{{ url_for('register')}}" class="btn btn-primary">Зарегистрироваться</a>
-      <a href="{{ url_for('catalog') }}" class="btn btn-secondary">Посмотреть каталог</a>
-    </div>
+  {% if session.get('user_id') %}
+    <a href="{{ url_for('my_books') }}" class="btn btn-primary">Мои книги</a>
+  {% else %}
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Зарегистрироваться</a>
+  {% endif %}
+  <a href="{{ url_for('catalog') }}" class="btn btn-secondary">Посмотреть каталог</a>
+</div>
   </div>
     <div class="hero-img">
       <img src="{{ url_for('static', filename='svg/hero-bg.svg') }}" alt="Hero Image" class="img-bg">

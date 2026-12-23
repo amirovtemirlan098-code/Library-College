@@ -401,7 +401,7 @@ main {
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, -50%) scale(.6);
-  transition: transform .4s ease, left .4s ease, opacity .4s ease;
+  transition: transform .4s ease, left .4s ease, opacity .4s ease, box-shadow .3s ease;
 }
 
 .book-card.is-active {
@@ -423,10 +423,12 @@ main {
 .book-card.is-next { left: 84%; }
 
 .book-card img {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 78%;
   object-fit: cover;
   display: block;
+  transition: transform .5s ease;
 }
 
 .carousel-desc {
@@ -891,4 +893,32 @@ main {
   .carousel-track { height: 340px; }
   .book-card { height: auto; width: 70%; }
   .catalog-card { grid-column: 1 / -1; }
+}
+
+/*  Hover  */
+
+@media (hover: hover) {
+  /* центральная карточка чуть растёт */
+  .book-card.is-active:hover {
+    transform: translate(-50%, -50%) scale(1.04);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .35);
+  }
+
+  /* боковые приподнимаются ближе к центральной по размеру */
+  .book-card.is-prev:hover,
+  .book-card.is-next:hover {
+    transform: translate(-50%, -50%) scale(.86);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .3);
+  }
+
+  /* обложка слегка увеличивается внутри рамки */
+  .book-card:hover .book-link img {
+    transform: scale(1.06);
+  }
+
+  /* название подчёркивается */
+  .book-card:hover .book-info h5 {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
