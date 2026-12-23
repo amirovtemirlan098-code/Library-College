@@ -36,7 +36,9 @@
         </div>
       </div>
     </nav>
-    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Переключить тему"></button>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Переключить тему">
+  <span class="theme-icon" aria-hidden="true"></span>
+</button>
   </header>
   <main>
     {% block content %}{% endblock %}
@@ -63,10 +65,7 @@
         var next = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-bs-theme', next);
         try { localStorage.setItem('theme', next); } catch (e) {}
-        paint();
       });
-
-      paint();
     })();
   </script>
 </body>
